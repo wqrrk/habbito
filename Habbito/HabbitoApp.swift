@@ -9,9 +9,10 @@ import SwiftUI
 
 @main
 struct HabbitoApp: App {
+    @State var habits: [Habit] = Habit.sampleData
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            HabitsView(habits: $habits)
         }
     }
 }
