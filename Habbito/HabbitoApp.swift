@@ -6,13 +6,14 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct HabbitoApp: App {
-    @State var habits: [Habit] = Habit.sampleData
     var body: some Scene {
         WindowGroup {
-            HabitsView(habits: $habits)
+            HabitsView()
         }
+        .modelContainer(for: Habit.self)
     }
 }

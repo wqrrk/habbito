@@ -8,15 +8,16 @@
 import Foundation
 
 extension Habit {
-    static var sampleData: [Habit]  =
-    [
-        Habit(title: "Do the dishes",
-              isCompeled: false),
-        Habit(title: "Read a book",
-              isCompeled: true),
-        Habit(title: "Go for a walk",
-              isCompeled: false),
-        Habit(title: "Learn a new language",
-              isCompeled: false)
-    ]
+    static var sampleData: [Habit] {
+        [
+            Habit(title: "Do the dishes",
+                  isCompleted: false),
+            Habit(title: "Read a book",
+                  isCompleted: true),
+            Habit(title: "Go for a walk",
+                  isCompleted: false),
+            Habit(title: "Learn a new language",
+                  isCompleted: false)
+        ]
+    }
 }

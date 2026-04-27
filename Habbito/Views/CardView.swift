@@ -10,7 +10,7 @@ import SwiftData
 import Foundation
 
 struct CardView: View {
-    @Binding var habit: Habit
+    @Bindable var habit: Habit
     @State private var isDone: Bool = false
     
     var body: some View {
@@ -20,7 +20,11 @@ struct CardView: View {
             Spacer()
             Button() {
                 habit.isCompleted.toggle()
-                habit.completionDate = Date.now
+                if habit.isCompleted {
+                    habit.completionDate = Date.now
+                } else {
+                    habit.completionDate = nil
+                }
             } label: {
                 habit.isCompleted ? Image(systemName: "checkmark.square") : Image(systemName: "square")
             }
@@ -33,5 +37,5 @@ struct CardView: View {
 
 #Preview(traits: .fixedLayout(width: 400, height: 60)) {
     @Previewable @State var habit = Habit.sampleData[0]
-    CardView(habit: $habit)
+    CardView(habit: (Habit.sampleData[0]))
 }

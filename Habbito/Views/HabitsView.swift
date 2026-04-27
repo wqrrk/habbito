@@ -6,40 +6,69 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct HabitsView: View {
-    @Binding var habits: [Habit]
+    @Query(sort: \Habit.title) private var habits: [Habit]
+    @State private var isPresentingEditView: Bool = false
+    
+    @Environment(\.modelContext) private var context
     var body: some View {
+        HStack {
+            
+        }
+        
         NavigationStack() {
-            HStack {
-                Text("Your current habits")
-                    .font(.largeTitle)
-                Spacer()
-            }
-            .padding()
-            List() {
+                List() {
                 Section(header: Text("To-do")) {
-                    ForEach($habits) { $habit in
-                        if !habit.isCompleted {
-                            CardView(habit: $habit)
+                    ForEach(habits.filter { !$0.isCompleted }) { habit in
+                        NavigationLink {
+                            DetailEditView(habit:habit, showsCancelButton: false)
+                        } label: {
+                            CardView(habit: habit)
+                        }
+                    }
+                    .onDelete { indices in
+                        for index in indices {
+                            let habit = habits[index]
+                            context.delete(habit)
                         }
                     }
                 }
-                
                 Section(header: Text("Done")) {
-                    ForEach($habits) { $habit in
-                        if habit.isCompleted {
-                            CardView(habit: $habit)
+                    ForEach(habits.filter {$0.isCompleted }) { habit in
+                        NavigationLink {
+                            DetailEditView(habit: habit,showsCancelButton: false)
+                        } label: {
+                            CardView(habit: habit)
+                        }
+                    }
+                    .onDelete { indices in
+                        for index in indices {
+                            let habit = habits[index]
+                            context.delete(habit)
                         }
                     }
                 }
             }
             .listStyle(.plain)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        isPresentingEditView = true
+                    } label : {
+                        Image(systemName: "plus")
+                    }
+                }
+            }
+            .navigationTitle("Habits")
+        }
+        .sheet(isPresented: $isPresentingEditView) {
+            DetailEditView(habit: nil, showsCancelButton: false)
         }
     }
 }
 
-#Preview {
-    @Previewable @State var habits: [Habit] = Habit.sampleData
-    HabitsView(habits: $habits)
+#Preview(traits: .habitSampleData) {
+    HabitsView()
 }

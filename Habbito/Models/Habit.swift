@@ -14,9 +14,10 @@ class Habit: Identifiable {
     var isCompleted: Bool
     var completionDate: Date?
     
-    init(id: UUID = UUID(), title: String, isCompeled: Bool = false, completionDate: Date? = nil){
+    init(id: UUID = UUID(), title: String, isCompleted: Bool = false, completionDate: Date? = nil){
         self.id = id
         self.title = title
-        self.isCompleted = isCompeled
+        self.isCompleted = isCompleted
+        self.completionDate = completionDate
     }
 }
