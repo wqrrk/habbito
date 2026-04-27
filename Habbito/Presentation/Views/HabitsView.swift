@@ -10,20 +10,17 @@ import SwiftData
 
 struct HabitsView: View {
     @Query(sort: \Habit.title) private var habits: [Habit]
-    @State private var isPresentingEditView: Bool = false
+    @State private var isAddingHabitView: Bool = false
+    @State private var viewModel = HabitViewModel()
     
     @Environment(\.modelContext) private var context
     var body: some View {
-        HStack {
-            
-        }
-        
         NavigationStack() {
                 List() {
                 Section(header: Text("To-do")) {
                     ForEach(habits.filter { !$0.isCompleted }) { habit in
                         NavigationLink {
-                            DetailEditView(habit:habit, showsCancelButton: false)
+                            DetailEditView(habit:habit)
                         } label: {
                             CardView(habit: habit)
                         }
@@ -38,15 +35,9 @@ struct HabitsView: View {
                 Section(header: Text("Done")) {
                     ForEach(habits.filter {$0.isCompleted }) { habit in
                         NavigationLink {
-                            DetailEditView(habit: habit,showsCancelButton: false)
+                            DetailEditView(habit: habit)
                         } label: {
                             CardView(habit: habit)
-                        }
-                    }
-                    .onDelete { indices in
-                        for index in indices {
-                            let habit = habits[index]
-                            context.delete(habit)
                         }
                     }
                 }
@@ -55,7 +46,7 @@ struct HabitsView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        isPresentingEditView = true
+                        isAddingHabitView = true
                     } label : {
                         Image(systemName: "plus")
                     }
@@ -63,8 +54,8 @@ struct HabitsView: View {
             }
             .navigationTitle("Habits")
         }
-        .sheet(isPresented: $isPresentingEditView) {
-            DetailEditView(habit: nil, showsCancelButton: false)
+        .sheet(isPresented: $isAddingHabitView) {
+            HabitAddView()
         }
     }
 }

@@ -8,16 +8,16 @@ import SwiftUI
 import SwiftData
 
 @Model
-class Habit: Identifiable {
+class Habit {
     var id: UUID
     var title: String
     var isCompleted: Bool
-    var completionDate: Date?
+    var completionDates: [Date]
     
-    init(id: UUID = UUID(), title: String, isCompleted: Bool = false, completionDate: Date? = nil){
+    init(id: UUID = UUID(), title: String, isCompleted: Bool = false){
         self.id = id
         self.title = title
         self.isCompleted = isCompleted
-        self.completionDate = completionDate
+        self.completionDates = []
     }
 }

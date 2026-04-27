@@ -9,27 +9,17 @@ import SwiftUI
 
 struct DetailEditView: View {
     let habit: Habit
-    let showsCancelButton: Bool
     
     @State private var title: String
-    @State private var isCreatingNewHabit: Bool
-    
     
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     
-    init(habit: Habit?, showsCancelButton: Bool) {
+    init(habit: Habit) {
         let habitToEdit: Habit
-        if let habit {
-            habitToEdit = habit
-            isCreatingNewHabit = false
-        } else {
-            habitToEdit = Habit(title: "", isCompleted: false)
-            isCreatingNewHabit = true
-        }
+        habitToEdit = habit
         self.habit = habitToEdit
         self.title = habitToEdit.title
-        self.showsCancelButton = showsCancelButton
     }
     
     var body: some View {
@@ -37,18 +27,18 @@ struct DetailEditView: View {
             Form {
                 Section(header: Text("Habit Info")) {
                     HStack {
-                        TextField("Title", text: $title)
+                        Text("Title")
+                    }
+                }
+                Section {
+                    VStack {
+                        ForEach(habit.completionDates, id: \.self) { date in
+                            Text(date.formatted())
+                        }
                     }
                 }
             }
             .toolbar {
-                if showsCancelButton {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") {
-                            dismiss()
-                        }
-                    }
-                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         saveEdits()
@@ -60,15 +50,12 @@ struct DetailEditView: View {
     }
     
     private func saveEdits() {
-        habit.title = title
-        if isCreatingNewHabit {
-            context.insert(habit)
-        }
         try? context.save()
     }
 }
 
 
 #Preview(traits: .habitSampleData) {
-    DetailEditView(habit: nil, showsCancelButton: true)
+    @Previewable @Query(sort: \Habit.title) var habits: [Habit]
+    DetailEditView(habit: habits[0])
 }

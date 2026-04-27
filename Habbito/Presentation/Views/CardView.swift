@@ -12,6 +12,8 @@ import Foundation
 struct CardView: View {
     @Bindable var habit: Habit
     @State private var isDone: Bool = false
+    @State private var today: Date = Date()
+    @State private var viewModel = HabitViewModel()
     
     var body: some View {
         HStack() {
@@ -20,11 +22,7 @@ struct CardView: View {
             Spacer()
             Button() {
                 habit.isCompleted.toggle()
-                if habit.isCompleted {
-                    habit.completionDate = Date.now
-                } else {
-                    habit.completionDate = nil
-                }
+                viewModel.toggleToday(for: habit)
             } label: {
                 habit.isCompleted ? Image(systemName: "checkmark.square") : Image(systemName: "square")
             }
