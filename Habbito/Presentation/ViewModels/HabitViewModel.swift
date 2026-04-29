@@ -25,3 +25,4 @@ class HabitViewModel {
         return (habit.completionDates.firstIndex(where: {Calendar.current.isDate($0, inSameDayAs: today)}) != nil)
     }
 }
+//this is a comment
