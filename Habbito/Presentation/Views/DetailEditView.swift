@@ -14,12 +14,10 @@ struct DetailEditView: View {
     
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
-    
+
     init(habit: Habit) {
-        let habitToEdit: Habit
-        habitToEdit = habit
-        self.habit = habitToEdit
-        self.title = habitToEdit.title
+        self.habit = habit
+        _title = State(initialValue: habit.title)
     }
     
     var body: some View {
@@ -27,13 +25,15 @@ struct DetailEditView: View {
             Form {
                 Section(header: Text("Habit Info")) {
                     HStack {
-                        Text("Title")
+                        TextField("Title", text: $title)
                     }
                 }
-                Section {
-                    VStack {
-                        ForEach(habit.completionDates, id: \.self) { date in
-                            Text(date.formatted())
+                if !habit.completionDates.isEmpty {
+                    Section {
+                        VStack {
+                            ForEach(habit.completionDates, id: \.self) { date in
+                                Text(date.formatted())
+                            }
                         }
                     }
                 }
@@ -50,12 +50,19 @@ struct DetailEditView: View {
     }
     
     private func saveEdits() {
+        habit.title = title
         try? context.save()
     }
 }
 
+#Preview {
+    let habit = Habit(title: "Read a book")
+    
+    habit.completionDates = [
+        Calendar.current.date(byAdding: .day, value: -2, to: Date()) ?? Date(),
+        Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date(),
+        Date()
+    ]
 
-#Preview(traits: .habitSampleData) {
-    @Previewable @Query(sort: \Habit.title) var habits: [Habit]
-    DetailEditView(habit: habits[0])
+    return DetailEditView(habit: habit)
 }

@@ -45,18 +45,18 @@ struct HabitAddView: View {
             return
         }
         
-        let habit = Habit(title: title)
+        let habit = Habit(title: trimmedTitle)
         context.insert(habit)
-        dismiss()
         
         do {
             try context.save()
+            dismiss()
         } catch {
             print(error)
         }
     }
 }
 
-#Preview(traits: .habitSampleData) {
+#Preview {
     HabitAddView()
 }

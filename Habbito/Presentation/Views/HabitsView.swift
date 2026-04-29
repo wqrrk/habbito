@@ -15,29 +15,37 @@ struct HabitsView: View {
     
     @Environment(\.modelContext) private var context
     var body: some View {
-        NavigationStack() {
-                List() {
+        NavigationStack {
+                List {
                 Section(header: Text("To-do")) {
-                    ForEach(habits.filter { !$0.isCompleted }) { habit in
+                    let filteredHabits = habits.filter { !viewModel.isCompletedToday($0) }
+                    ForEach(filteredHabits) { habit in
                         NavigationLink {
-                            DetailEditView(habit:habit)
+                            DetailEditView(habit: habit)
                         } label: {
                             CardView(habit: habit)
                         }
                     }
                     .onDelete { indices in
                         for index in indices {
-                            let habit = habits[index]
+                            let habit = filteredHabits[index]
                             context.delete(habit)
                         }
                     }
                 }
                 Section(header: Text("Done")) {
-                    ForEach(habits.filter {$0.isCompleted }) { habit in
+                    let filteredHabits = habits.filter { viewModel.isCompletedToday($0) }
+                    ForEach(filteredHabits) { habit in
                         NavigationLink {
                             DetailEditView(habit: habit)
                         } label: {
                             CardView(habit: habit)
+                        }
+                    }
+                    .onDelete { indices in
+                        for index in indices {
+                            let habit = filteredHabits[index]
+                            context.delete(habit)
                         }
                     }
                 }

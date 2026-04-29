@@ -10,10 +10,9 @@ import SwiftData
 import Foundation
 
 struct CardView: View {
-    @Bindable var habit: Habit
-    @State private var isDone: Bool = false
-    @State private var today: Date = Date()
+    
     @State private var viewModel = HabitViewModel()
+    @Bindable var habit: Habit
     
     var body: some View {
         HStack() {
@@ -21,19 +20,29 @@ struct CardView: View {
                 .font(.headline)
             Spacer()
             Button() {
-                habit.isCompleted.toggle()
-                viewModel.toggleToday(for: habit)
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    viewModel.toggleToday(for: habit)
+                }
             } label: {
-                habit.isCompleted ? Image(systemName: "checkmark.square") : Image(systemName: "square")
+                ZStack {
+                    Circle()
+                        .fill(viewModel.isCompletedToday(habit) ? Color.green : Color.gray)
+                        .frame(width: 30, height: 30)
+                    if viewModel.isCompletedToday(habit) {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundStyle(.white)
+                    }
+                }
+                .padding()
             }
-            .controlSize(.regular)
-            .buttonStyle(.borderedProminent)
-            .tint(habit.isCompleted ? .gray : .green)
+            .buttonStyle(.plain)
         }
     }
 }
 
 #Preview(traits: .fixedLayout(width: 400, height: 60)) {
     @Previewable @State var habit = Habit.sampleData[0]
-    CardView(habit: (Habit.sampleData[0]))
+    habit.completionDates = [Date()]
+    return CardView(habit: habit)
 }
