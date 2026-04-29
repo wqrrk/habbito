@@ -16,8 +16,17 @@ struct CardView: View {
     
     var body: some View {
         HStack() {
-            Text(habit.title)
-                .font(.headline)
+            VStack(alignment: .leading, spacing: 10) {
+                Text(habit.title)
+                    .font(.headline)
+                HStack {
+                    Text("\(habit.completionDates.count)")
+                    Image(systemName: "flame.fill")
+                        .foregroundColor(viewModel.hasStreak( habit) ? .orange : .gray)
+                }
+                .animation(.easeInOut(duration: 25))
+                .padding(.leading, 5)
+            }
             Spacer()
             Button() {
                 withAnimation(.easeInOut(duration: 0.25)) {
