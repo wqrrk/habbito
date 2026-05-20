@@ -14,6 +14,13 @@ struct HabitAddView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     
+    
+    @Query(sort: \Habit.orderIndex) private var habits: [Habit]
+
+    private var trimmedTitle: String {
+        title.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -23,6 +30,7 @@ struct HabitAddView: View {
                     }
                 }
             }
+            .navigationTitle("New Habit")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
@@ -32,20 +40,19 @@ struct HabitAddView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         saveHabit()
-
                     }
+                    .disabled(trimmedTitle.isEmpty)
                 }
             }
         }
     }
     private func saveHabit() {
-        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        
         guard !trimmedTitle.isEmpty else {
             return
         }
-        
-        let habit = Habit(title: trimmedTitle)
+
+        let nextIndex = (habits.last?.orderIndex ?? -1) + 1
+        let habit = Habit(title: trimmedTitle, orderIndex: nextIndex)
         context.insert(habit)
         
         do {
@@ -57,6 +64,6 @@ struct HabitAddView: View {
     }
 }
 
-#Preview {
+#Preview(traits: .habitSampleData) {
     HabitAddView()
 }

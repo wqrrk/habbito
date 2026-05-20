@@ -14,17 +14,20 @@ struct CardView: View {
     @State private var viewModel = HabitViewModel()
     @Bindable var habit: Habit
     
+    private var streak: Int {
+        return viewModel.currentStreak(habit)
+    }
+    @Environment(\.modelContext) private var context
     var body: some View {
         HStack() {
             VStack(alignment: .leading, spacing: 10) {
                 Text(habit.title)
                     .font(.headline)
                 HStack {
-                    Text("\(habit.completionDates.count)")
+                    Text("\(streak)")
                     Image(systemName: "flame.fill")
-                        .foregroundColor(viewModel.hasStreak( habit) ? .orange : .gray)
+                        .foregroundColor(streakColorByDays(streak: streak))
                 }
-                .animation(.easeInOut(duration: 25))
                 .padding(.leading, 5)
             }
             Spacer()
@@ -46,6 +49,28 @@ struct CardView: View {
                 .padding()
             }
             .buttonStyle(.plain)
+        }
+        .padding(5)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .onDisappear {
+            saveChanges()
+        }
+    }
+    
+    
+    private func saveChanges() {
+        try? context.save()
+        //TODO implement error handlng
+    }
+    
+    private func streakColorByDays(streak: Int) -> Color {
+        switch streak {
+        case 1...7:
+            return .orange
+        case 8... :
+            return .red
+        default:
+            return .gray
         }
     }
 }
